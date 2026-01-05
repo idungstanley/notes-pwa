@@ -89,13 +89,9 @@ export function NoteEditor({
       <div className="w-full max-w-2xl max-h-[90vh] bg-paper-50 rounded-xl shadow-elevated overflow-hidden flex flex-col animate-slide-up">
         {/* Header */}
         <header className="flex items-center justify-between px-6 py-4 border-b border-paper-300">
-          <h2 className="font-display text-xl font-semibold text-ink-900">
-            {isEditing ? 'Edit Note' : 'New Note'}
-          </h2>
+          <h2 className="font-display text-xl font-semibold text-ink-900">{isEditing ? 'Edit Note' : 'New Note'}</h2>
           <div className="flex items-center gap-2">
-            {hasChanges && (
-              <span className="text-xs text-ink-500 italic">Unsaved changes</span>
-            )}
+            {hasChanges && <span className="text-xs text-ink-500 italic">Unsaved changes</span>}
             <button
               onClick={handleClose}
               className="p-2 text-ink-500 hover:text-ink-700 hover:bg-paper-200 rounded-lg transition-colors"
@@ -112,12 +108,15 @@ export function NoteEditor({
           <div className="px-6 py-3 bg-purple-50 border-b border-purple-200">
             <div className="flex items-start gap-3">
               <svg className="w-5 h-5 text-purple-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                />
               </svg>
               <div className="flex-1">
-                <p className="text-sm font-medium text-purple-800">
-                  Conflict detected
-                </p>
+                <p className="text-sm font-medium text-purple-800">Conflict detected</p>
                 <p className="text-xs text-purple-600 mt-1">
                   This note was modified both locally and on the server. Choose which version to keep.
                 </p>
@@ -203,7 +202,7 @@ export function NoteEditor({
             <div className="flex gap-3">
               <button
                 onClick={handleClose}
-                className="px-4 py-2 text-sm font-medium text-ink-600 hover:text-ink-900 
+                className="px-4 py-2 text-sm cursor-pointer font-medium text-ink-600 hover:text-ink-900 
                          hover:bg-paper-200 rounded-lg transition-colors"
               >
                 Cancel
@@ -211,7 +210,7 @@ export function NoteEditor({
               <button
                 onClick={handleSave}
                 disabled={isSaving || !title.trim()}
-                className="px-5 py-2 text-sm font-medium text-white bg-accent-navy 
+                className="px-5 py-2 text-sm font-medium cursor-pointer text-white bg-accent-navy 
                          hover:bg-ink-800 rounded-lg transition-colors
                          disabled:opacity-50 disabled:cursor-not-allowed
                          flex items-center gap-2"
@@ -220,7 +219,11 @@ export function NoteEditor({
                   <>
                     <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                      />
                     </svg>
                     Saving...
                   </>

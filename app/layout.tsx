@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/icons/icon.svg" />
       </head>
-      <body className="bg-paper-100 text-ink-900 antialiased">{children}</body>
+      <body className="bg-paper-100! text-ink-900 antialiased">{children}</body>
     </html>
   );
 }

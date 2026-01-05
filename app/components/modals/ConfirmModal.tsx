@@ -28,7 +28,7 @@ const variantStyles = {
         strokeWidth={1.5}
         d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
       />
-    ),
+    )
   },
   warning: {
     iconBg: 'bg-yellow-100',
@@ -41,7 +41,7 @@ const variantStyles = {
         strokeWidth={1.5}
         d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
       />
-    ),
+    )
   },
   info: {
     iconBg: 'bg-accent-sage/20',
@@ -54,8 +54,8 @@ const variantStyles = {
         strokeWidth={1.5}
         d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
       />
-    ),
-  },
+    )
+  }
 };
 
 export function ConfirmModal({
@@ -67,7 +67,7 @@ export function ConfirmModal({
   variant = 'danger',
   isLoading = false,
   onConfirm,
-  onCancel,
+  onCancel
 }: ConfirmModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
@@ -111,13 +111,15 @@ export function ConfirmModal({
     };
   }, [isOpen]);
 
-  const handleConfirm = async () => {
+  const handleConfirm = async (e: React.MouseEvent) => {
     if (isLoading) return;
+    e.stopPropagation();
     await onConfirm();
   };
 
-  const handleCancel = () => {
+  const handleCancel = (e: React.MouseEvent) => {
     if (isLoading) return;
+    e.stopPropagation();
     onCancel();
   };
 
@@ -171,7 +173,7 @@ export function ConfirmModal({
             type="button"
             onClick={handleCancel}
             disabled={isLoading}
-            className="flex-1 px-5 py-3 text-sm font-semibold text-ink-700 bg-paper-200
+            className="flex-1 px-5 py-3 cursor-pointer text-sm font-semibold text-ink-700 bg-paper-200
                      hover:bg-paper-300 rounded-lg transition-colors
                      disabled:opacity-50 disabled:cursor-not-allowed"
           >
@@ -182,7 +184,7 @@ export function ConfirmModal({
             type="button"
             onClick={handleConfirm}
             disabled={isLoading}
-            className={`flex-1 px-5 py-3 text-sm font-semibold text-white rounded-lg
+            className={`flex-1 px-5 py-3 cursor-pointer text-sm font-semibold text-white rounded-lg
                       transition-colors disabled:opacity-50 disabled:cursor-not-allowed
                       flex items-center justify-center gap-2 ${styles.button}`}
           >
@@ -195,14 +197,7 @@ export function ConfirmModal({
                   viewBox="0 0 24 24"
                   aria-hidden="true"
                 >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path
                     className="opacity-75"
                     fill="currentColor"
@@ -237,7 +232,7 @@ export function DeleteConfirmModal({
   itemType = 'item',
   isLoading,
   onConfirm,
-  onCancel,
+  onCancel
 }: DeleteConfirmModalProps) {
   return (
     <ConfirmModal
