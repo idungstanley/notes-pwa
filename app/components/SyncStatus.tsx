@@ -54,7 +54,7 @@ export function SyncStatus({ appState, onSync }: SyncStatusProps) {
       {isOnline && !isSyncing && (
         <button
           onClick={onSync}
-          className="flex items-center gap-1 px-2 py-1 text-ink-600 hover:text-ink-900 hover:bg-paper-200 rounded transition-colors"
+          className="flex items-center cursor-pointer gap-1 px-2 py-1 text-ink-600 hover:text-ink-900 hover:bg-paper-200 rounded transition-colors"
           title={`Last sync: ${formatTime(lastSyncTime)}`}
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
