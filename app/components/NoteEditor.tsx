@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { LocalNote } from '@/app/types';
+import { Button } from './Button';
 
 interface NoteEditorProps {
   note?: LocalNote | null;
@@ -11,12 +12,12 @@ interface NoteEditorProps {
   onResolveConflictServer?: () => void;
 }
 
-export function NoteEditor({ 
-  note, 
-  onSave, 
+export function NoteEditor({
+  note,
+  onSave,
   onClose,
   onResolveConflictLocal,
-  onResolveConflictServer,
+  onResolveConflictServer
 }: NoteEditorProps) {
   const [title, setTitle] = useState(note?.title || '');
   const [content, setContent] = useState(note?.content || '');
@@ -69,15 +70,18 @@ export function NoteEditor({
     }
   };
 
-  const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      handleClose();
-    }
-    if ((e.metaKey || e.ctrlKey) && e.key === 's') {
-      e.preventDefault();
-      handleSave();
-    }
-  }, [hasChanges, title, content]);
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleClose();
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+        e.preventDefault();
+        handleSave();
+      }
+    },
+    [hasChanges, title, content]
+  );
 
   useEffect(() => {
     document.addEventListener('keydown', handleKeyDown);
@@ -92,14 +96,11 @@ export function NoteEditor({
           <h2 className="font-display text-xl font-semibold text-ink-900">{isEditing ? 'Edit Note' : 'New Note'}</h2>
           <div className="flex items-center gap-2">
             {hasChanges && <span className="text-xs text-ink-500 italic">Unsaved changes</span>}
-            <button
-              onClick={handleClose}
-              className="p-2 text-ink-500 hover:text-ink-700 hover:bg-paper-200 rounded-lg transition-colors"
-            >
+            <Button variant="ghost" onClick={handleClose}>
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
-            </button>
+            </Button>
           </div>
         </header>
 
@@ -200,42 +201,21 @@ export function NoteEditor({
               )}
             </p>
             <div className="flex gap-3">
-              <button
-                onClick={handleClose}
-                className="px-4 py-2 text-sm cursor-pointer font-medium text-ink-600 hover:text-ink-900 
-                         hover:bg-paper-200 rounded-lg transition-colors"
-              >
+              <Button variant="ghost" onClick={handleClose}>
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 onClick={handleSave}
-                disabled={isSaving || !title.trim()}
-                className="px-5 py-2 text-sm font-medium cursor-pointer text-white bg-accent-navy 
-                         hover:bg-ink-800 rounded-lg transition-colors
-                         disabled:opacity-50 disabled:cursor-not-allowed
-                         flex items-center gap-2"
+                isLoading={isSaving}
+                disabled={!title.trim()}
+                leftIcon={
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                }
               >
-                {isSaving ? (
-                  <>
-                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                      />
-                    </svg>
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                    Save Note
-                  </>
-                )}
-              </button>
+                Save Note
+              </Button>
             </div>
           </div>
         </footer>

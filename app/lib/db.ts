@@ -1,11 +1,7 @@
 import { LocalNote, SyncQueueItem, SyncStatus } from '@/app/types';
+import { DB_CONFIG, OPERATIONS, SYNC_STATUS } from '../constants';
 
-const DB_NAME = 'NotesOfflineDB';
-const DB_VERSION = 1;
 
-// Store names
-const NOTES_STORE = 'notes';
-const SYNC_QUEUE_STORE = 'syncQueue';
 
 let db: IDBDatabase | null = null;
 
@@ -17,7 +13,7 @@ export const initDB = (): Promise<IDBDatabase> => {
       return;
     }
 
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const request = indexedDB.open(DB_CONFIG.NAME, DB_CONFIG.VERSION);
 
     request.onerror = () => {
       reject(new Error('Failed to open database'));
@@ -32,8 +28,8 @@ export const initDB = (): Promise<IDBDatabase> => {
       const database = (event.target as IDBOpenDBRequest).result;
 
       // Create notes store with indexes
-      if (!database.objectStoreNames.contains(NOTES_STORE)) {
-        const notesStore = database.createObjectStore(NOTES_STORE, { keyPath: 'local_id' });
+      if (!database.objectStoreNames.contains(DB_CONFIG.STORES.NOTES)) {
+        const notesStore = database.createObjectStore(DB_CONFIG.STORES.NOTES, { keyPath: 'local_id' });
         notesStore.createIndex('id', 'id', { unique: false }); // Server ID
         notesStore.createIndex('sync_status', 'sync_status', { unique: false });
         notesStore.createIndex('created_at', 'created_at', { unique: false });
@@ -41,8 +37,8 @@ export const initDB = (): Promise<IDBDatabase> => {
       }
 
       // Create sync queue store
-      if (!database.objectStoreNames.contains(SYNC_QUEUE_STORE)) {
-        const syncStore = database.createObjectStore(SYNC_QUEUE_STORE, { keyPath: 'id' });
+      if (!database.objectStoreNames.contains(DB_CONFIG.STORES.SYNC_QUEUE)) {
+        const syncStore = database.createObjectStore(DB_CONFIG.STORES.SYNC_QUEUE, { keyPath: 'id' });
         syncStore.createIndex('note_id', 'note_id', { unique: false });
         syncStore.createIndex('timestamp', 'timestamp', { unique: false });
       }
@@ -55,8 +51,8 @@ export const getAllLocalNotes = async (): Promise<LocalNote[]> => {
   const database = await initDB();
   
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(NOTES_STORE, 'readonly');
-    const store = transaction.objectStore(NOTES_STORE);
+    const transaction = database.transaction(DB_CONFIG.STORES.NOTES, 'readonly');
+    const store = transaction.objectStore(DB_CONFIG.STORES.NOTES);
     const request = store.getAll();
 
     request.onsuccess = () => {
@@ -80,8 +76,8 @@ export const getLocalNote = async (localId: string): Promise<LocalNote | null> =
   const database = await initDB();
   
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(NOTES_STORE, 'readonly');
-    const store = transaction.objectStore(NOTES_STORE);
+    const transaction = database.transaction(DB_CONFIG.STORES.NOTES, 'readonly');
+    const store = transaction.objectStore(DB_CONFIG.STORES.NOTES);
     const request = store.get(localId);
 
     request.onsuccess = () => {
@@ -99,8 +95,8 @@ export const getLocalNoteByServerId = async (serverId: string): Promise<LocalNot
   const database = await initDB();
   
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(NOTES_STORE, 'readonly');
-    const store = transaction.objectStore(NOTES_STORE);
+    const transaction = database.transaction(DB_CONFIG.STORES.NOTES, 'readonly');
+    const store = transaction.objectStore(DB_CONFIG.STORES.NOTES);
     const index = store.index('id');
     const request = index.get(serverId);
 
@@ -119,8 +115,8 @@ export const saveLocalNote = async (note: LocalNote): Promise<LocalNote> => {
   const database = await initDB();
   
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(NOTES_STORE, 'readwrite');
-    const store = transaction.objectStore(NOTES_STORE);
+    const transaction = database.transaction(DB_CONFIG.STORES.NOTES, 'readwrite');
+    const store = transaction.objectStore(DB_CONFIG.STORES.NOTES);
     const request = store.put(note);
 
     request.onsuccess = () => {
@@ -138,8 +134,8 @@ export const deleteLocalNotePermanently = async (localId: string): Promise<void>
   const database = await initDB();
   
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(NOTES_STORE, 'readwrite');
-    const store = transaction.objectStore(NOTES_STORE);
+    const transaction = database.transaction(DB_CONFIG.STORES.NOTES, 'readwrite');
+    const store = transaction.objectStore(DB_CONFIG.STORES.NOTES);
     const request = store.delete(localId);
 
     request.onsuccess = () => {
@@ -157,8 +153,8 @@ export const markNoteForDeletion = async (localId: string): Promise<LocalNote | 
   const note = await getLocalNote(localId);
   if (!note) return null;
 
-  note.pending_operation = 'delete';
-  note.sync_status = 'pending';
+  note.pending_operation = OPERATIONS.DELETE;
+  note.sync_status = SYNC_STATUS.PENDING;
   
   return saveLocalNote(note);
 };
@@ -176,7 +172,7 @@ export const updateNoteSyncStatus = async (
   if (serverId) {
     note.id = serverId;
   }
-  if (status === 'synced') {
+  if (status === SYNC_STATUS.SYNCED) {
     note.pending_operation = undefined;
   }
   
@@ -188,8 +184,8 @@ export const getPendingNotesCount = async (): Promise<number> => {
   const database = await initDB();
   
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(NOTES_STORE, 'readonly');
-    const store = transaction.objectStore(NOTES_STORE);
+    const transaction = database.transaction(DB_CONFIG.STORES.NOTES, 'readonly');
+    const store = transaction.objectStore(DB_CONFIG.STORES.NOTES);
     const index = store.index('sync_status');
     const request = index.count(IDBKeyRange.only('pending'));
 
@@ -208,8 +204,8 @@ export const getPendingNotes = async (): Promise<LocalNote[]> => {
   const database = await initDB();
   
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(NOTES_STORE, 'readonly');
-    const store = transaction.objectStore(NOTES_STORE);
+    const transaction = database.transaction(DB_CONFIG.STORES.NOTES, 'readonly');
+    const store = transaction.objectStore(DB_CONFIG.STORES.NOTES);
     const index = store.index('sync_status');
     const request = index.getAll(IDBKeyRange.only('pending'));
 
@@ -228,8 +224,8 @@ export const addToSyncQueue = async (item: SyncQueueItem): Promise<void> => {
   const database = await initDB();
   
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(SYNC_QUEUE_STORE, 'readwrite');
-    const store = transaction.objectStore(SYNC_QUEUE_STORE);
+    const transaction = database.transaction(DB_CONFIG.STORES.SYNC_QUEUE, 'readwrite');
+    const store = transaction.objectStore(DB_CONFIG.STORES.SYNC_QUEUE);
     const request = store.put(item);
 
     request.onsuccess = () => {
@@ -246,8 +242,8 @@ export const getSyncQueue = async (): Promise<SyncQueueItem[]> => {
   const database = await initDB();
   
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(SYNC_QUEUE_STORE, 'readonly');
-    const store = transaction.objectStore(SYNC_QUEUE_STORE);
+    const transaction = database.transaction(DB_CONFIG.STORES.SYNC_QUEUE, 'readonly');
+    const store = transaction.objectStore(DB_CONFIG.STORES.SYNC_QUEUE);
     const request = store.getAll();
 
     request.onsuccess = () => {
@@ -268,8 +264,8 @@ export const removeFromSyncQueue = async (id: string): Promise<void> => {
   const database = await initDB();
   
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(SYNC_QUEUE_STORE, 'readwrite');
-    const store = transaction.objectStore(SYNC_QUEUE_STORE);
+    const transaction = database.transaction(DB_CONFIG.STORES.SYNC_QUEUE, 'readwrite');
+    const store = transaction.objectStore(DB_CONFIG.STORES.SYNC_QUEUE);
     const request = store.delete(id);
 
     request.onsuccess = () => {
@@ -286,8 +282,8 @@ export const clearSyncQueue = async (): Promise<void> => {
   const database = await initDB();
   
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(SYNC_QUEUE_STORE, 'readwrite');
-    const store = transaction.objectStore(SYNC_QUEUE_STORE);
+    const transaction = database.transaction(DB_CONFIG.STORES.SYNC_QUEUE, 'readwrite');
+    const store = transaction.objectStore(DB_CONFIG.STORES.SYNC_QUEUE);
     const request = store.clear();
 
     request.onsuccess = () => {
@@ -305,10 +301,10 @@ export const clearAllLocalData = async (): Promise<void> => {
   const database = await initDB();
   
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction([NOTES_STORE, SYNC_QUEUE_STORE], 'readwrite');
+    const transaction = database.transaction([DB_CONFIG.STORES.NOTES, DB_CONFIG.STORES.SYNC_QUEUE], 'readwrite');
     
-    transaction.objectStore(NOTES_STORE).clear();
-    transaction.objectStore(SYNC_QUEUE_STORE).clear();
+    transaction.objectStore(DB_CONFIG.STORES.NOTES).clear();
+    transaction.objectStore(DB_CONFIG.STORES.SYNC_QUEUE).clear();
 
     transaction.oncomplete = () => {
       resolve();

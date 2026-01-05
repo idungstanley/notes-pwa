@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { LocalNote, AppState } from '@/app/types';
 import * as db from '@/app/lib/db';
 import * as sync from '@/app/lib/sync';
-import { getUserId, setUserId as setApiUserId } from '@/app/lib/supabase';
+import { getUserId, isOnline, setUserId as setApiUserId } from '@/app/lib/supabase';
 
 export function useNotes() {
   const [notes, setNotes] = useState<LocalNote[]>([]);
@@ -53,8 +53,16 @@ export function useNotes() {
         const localNotes = await db.getAllLocalNotes();
         setNotes(localNotes);
 
-          const pendingCount = await db.getPendingNotesCount();
+        const pendingCount = await db.getPendingNotesCount();
         setAppState((prev) => ({ ...prev, pendingCount }));
+
+        // Trigger full sync to fetch notes from server
+        if (isOnline()) {
+          await sync.fullSync();
+          // Refresh notes after sync
+          const syncedNotes = await db.getAllLocalNotes();
+          setNotes(syncedNotes);
+        }
       } catch (err) {
         setError('Failed to load notes');
         console.error(err);
@@ -84,10 +92,9 @@ export function useNotes() {
     if (typeof window === 'undefined') return;
 
     const updateOnlineStatus = () => {
-      const isOnline = navigator.onLine;
-      setAppState((prev) => ({ ...prev, isOnline }));
+      setAppState((prev) => ({ ...prev, isOnline: isOnline() }));
 
-      if (isOnline && userId) {
+      if (isOnline() && userId) {
         sync.fullSync().then(() => refreshNotes());
       }
     };
@@ -96,7 +103,7 @@ export function useNotes() {
     window.addEventListener('offline', updateOnlineStatus);
 
     // Set initial status
-    setAppState((prev) => ({ ...prev, isOnline: navigator.onLine }));
+    setAppState((prev) => ({ ...prev, isOnline: isOnline() }));
 
     return () => {
       window.removeEventListener('online', updateOnlineStatus);
@@ -226,6 +233,29 @@ export function useNotes() {
     setError(null);
   }, []);
 
+  const logout = useCallback(async () => {
+    try {
+      // Clear all local data from IndexedDB
+      await db.clearAllLocalData();
+
+      // Clear user ID from API and localStorage
+      setApiUserId('');
+
+      // Reset state
+      setUserIdState('');
+      setNotes([]);
+      setAppState({
+        isOnline: true,
+        isSyncing: false,
+        pendingCount: 0,
+        lastSyncTime: null
+      });
+    } catch (err) {
+      console.error('Failed to logout:', err);
+      setError('Failed to logout');
+    }
+  }, []);
+
   return {
     notes,
     loading,
@@ -242,6 +272,7 @@ export function useNotes() {
     resolveConflictServer,
     triggerSync,
     refreshNotes,
-    clearError
+    clearError,
+    logout
   };
 }

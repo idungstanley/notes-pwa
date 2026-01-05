@@ -1,7 +1,6 @@
 import { Note, ApiResponse } from '@/app/types';
-
-const SUPABASE_URL = 'https://scwaxiuduzyziuyjfwda.supabase.co/rest/v1';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNjd2F4aXVkdXp5eml1eWpmd2RhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcxMTk0NTUsImV4cCI6MjA4MjY5NTQ1NX0.W7LMDb-a_bN153TyJgNU0zpT8O6jPIC8ysfOOHSe0h0';
+import { supabaseConfig } from './config';
+import { ERROR_MESSAGES, STORAGE_KEYS } from '../constants';
 
 // User ID - should be set by the user
 let USER_ID = '';
@@ -9,14 +8,14 @@ let USER_ID = '';
 export const setUserId = (userId: string) => {
   USER_ID = userId;
   if (typeof window !== 'undefined') {
-    localStorage.setItem('notes_pwa_user_id', userId);
+    localStorage.setItem(STORAGE_KEYS.USER_ID, userId);
   }
 };
 
 export const getUserId = (): string => {
   if (USER_ID) return USER_ID;
   if (typeof window !== 'undefined') {
-    const stored = localStorage.getItem('notes_pwa_user_id');
+    const stored = localStorage.getItem(STORAGE_KEYS.USER_ID);
     if (stored) {
       USER_ID = stored;
       return stored;
@@ -28,8 +27,8 @@ export const getUserId = (): string => {
 // Base headers for all requests
 const getHeaders = (includePrefer = false): HeadersInit => {
   const headers: HeadersInit = {
-    'apikey': SUPABASE_ANON_KEY,
-    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+    'apikey': supabaseConfig.anonKey!,
+    'Authorization': `Bearer ${supabaseConfig.anonKey}`,
     'Content-Type': 'application/json',
   };
   
@@ -49,12 +48,12 @@ const encodeUserId = (userId: string): string => {
 export const fetchAllNotes = async (): Promise<ApiResponse<Note[]>> => {
   const userId = getUserId();
   if (!userId) {
-    return { data: null, error: 'User ID not set', status: 400 };
+    return { data: null, error: ERROR_MESSAGES.USER_ID_REQUIRED, status: 400 };
   }
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/notes?user_id=eq.${encodeUserId(userId)}&order=created_at.desc`,
+      `${supabaseConfig.url}/notes?user_id=eq.${encodeUserId(userId)}&order=created_at.desc`,
       {
         method: 'GET',
         headers: getHeaders(),
@@ -71,7 +70,7 @@ export const fetchAllNotes = async (): Promise<ApiResponse<Note[]>> => {
   } catch (error) {
     return { 
       data: null, 
-      error: error instanceof Error ? error.message : 'Network error', 
+      error: error instanceof Error ? error.message : ERROR_MESSAGES.NETWORK_ERROR, 
       status: 0 
     };
   }
@@ -81,12 +80,12 @@ export const fetchAllNotes = async (): Promise<ApiResponse<Note[]>> => {
 export const fetchNote = async (noteId: string): Promise<ApiResponse<Note>> => {
   const userId = getUserId();
   if (!userId) {
-    return { data: null, error: 'User ID not set', status: 400 };
+    return { data: null, error: ERROR_MESSAGES.USER_ID_REQUIRED, status: 400 };
   }
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/notes?id=eq.${noteId}&user_id=eq.${encodeUserId(userId)}`,
+      `${supabaseConfig.url}/notes?id=eq.${noteId}&user_id=eq.${encodeUserId(userId)}`,
       {
         method: 'GET',
         headers: getHeaders(),
@@ -103,7 +102,7 @@ export const fetchNote = async (noteId: string): Promise<ApiResponse<Note>> => {
   } catch (error) {
     return { 
       data: null, 
-      error: error instanceof Error ? error.message : 'Network error', 
+      error: error instanceof Error ? error.message : ERROR_MESSAGES.NETWORK_ERROR, 
       status: 0 
     };
   }
@@ -116,11 +115,11 @@ export const createNote = async (
 ): Promise<ApiResponse<Note>> => {
   const userId = getUserId();
   if (!userId) {
-    return { data: null, error: 'User ID not set', status: 400 };
+    return { data: null, error: ERROR_MESSAGES.USER_ID_REQUIRED, status: 400 };
   }
 
   try {
-    const response = await fetch(`${SUPABASE_URL}/notes`, {
+    const response = await fetch(`${supabaseConfig.url}/notes`, {
       method: 'POST',
       headers: getHeaders(true),
       body: JSON.stringify({
@@ -140,7 +139,7 @@ export const createNote = async (
   } catch (error) {
     return { 
       data: null, 
-      error: error instanceof Error ? error.message : 'Network error', 
+      error: error instanceof Error ? error.message : ERROR_MESSAGES.NETWORK_ERROR, 
       status: 0 
     };
   }
@@ -153,7 +152,7 @@ export const updateNote = async (
 ): Promise<ApiResponse<Note>> => {
   const userId = getUserId();
   if (!userId) {
-    return { data: null, error: 'User ID not set', status: 400 };
+    return { data: null, error: ERROR_MESSAGES.USER_ID_REQUIRED, status: 400 };
   }
 
   const updateData: Record<string, string> = {
@@ -169,7 +168,7 @@ export const updateNote = async (
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/notes?id=eq.${noteId}&user_id=eq.${encodeUserId(userId)}`,
+      `${supabaseConfig.url}/notes?id=eq.${noteId}&user_id=eq.${encodeUserId(userId)}`,
       {
         method: 'PATCH',
         headers: getHeaders(true),
@@ -187,7 +186,7 @@ export const updateNote = async (
   } catch (error) {
     return { 
       data: null, 
-      error: error instanceof Error ? error.message : 'Network error', 
+      error: error instanceof Error ? error.message : ERROR_MESSAGES.NETWORK_ERROR, 
       status: 0 
     };
   }
@@ -197,12 +196,12 @@ export const updateNote = async (
 export const deleteNote = async (noteId: string): Promise<ApiResponse<null>> => {
   const userId = getUserId();
   if (!userId) {
-    return { data: null, error: 'User ID not set', status: 400 };
+    return { data: null, error: ERROR_MESSAGES.USER_ID_REQUIRED, status: 400 };
   }
 
   try {
     const response = await fetch(
-      `${SUPABASE_URL}/notes?id=eq.${noteId}&user_id=eq.${encodeUserId(userId)}`,
+      `${supabaseConfig.url}/notes?id=eq.${noteId}&user_id=eq.${encodeUserId(userId)}`,
       {
         method: 'DELETE',
         headers: getHeaders(),
@@ -218,7 +217,7 @@ export const deleteNote = async (noteId: string): Promise<ApiResponse<null>> => 
   } catch (error) {
     return { 
       data: null, 
-      error: error instanceof Error ? error.message : 'Network error', 
+      error: error instanceof Error ? error.message : ERROR_MESSAGES.NETWORK_ERROR, 
       status: 0 
     };
   }

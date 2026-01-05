@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { UI } from '../constants';
 
 interface SearchBarProps {
   onSearch: (query: string) => void;
@@ -15,7 +16,7 @@ export function SearchBar({ onSearch, placeholder = 'Search notes...' }: SearchB
   useEffect(() => {
     const handler = setTimeout(() => {
       onSearch(query);
-    }, 200);
+    }, UI.SEARCH_DEBOUNCE_MS);
 
     return () => clearTimeout(handler);
   }, [query, onSearch]);

@@ -1,3 +1,6 @@
+import { ValueOf } from "next/dist/shared/lib/constants";
+import { VIEW_MODES } from "../constants";
+
 // API response types
 export interface ApiResponse<T> {
     data: T | null;
@@ -31,6 +34,8 @@ export interface Note {
 }
 
 export type SyncStatus = 'synced' | 'syncing' | 'pending' | 'failed' | 'conflict';
+export type ViewMode = ValueOf<typeof VIEW_MODES>;
+
 
 export type PendingOperation = 'create' | 'update' | 'delete';
 
@@ -47,7 +52,7 @@ export interface LocalNote extends Note {
     sync_status: SyncStatus;
     pending_operation?: PendingOperation;
     conflict?: ConflictData;
-    version: number; 
+    version: number;
 }
 
 // Sync queue item for background sync
