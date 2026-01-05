@@ -1,7 +1,7 @@
 'use client';
 
 import { LocalNote, SyncStatus } from '@/app/types';
-import { formatDate } from '../utils/formatDate';
+import { formatDate } from '../utils/date';
 
 interface NoteCardProps {
   note: LocalNote;
