@@ -1,0 +1,9 @@
+<!-- This is an SVG favicon, browsers will use this -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="6" fill="#3d405b"/>
+  <rect x="6" y="5" width="18" height="22" rx="3" fill="#f9f7f4"/>
+  <rect x="9" y="10" width="10" height="2" rx="1" fill="#81b29a"/>
+  <rect x="9" y="14" width="12" height="1.5" rx="0.75" fill="#d9d0c3"/>
+  <rect x="9" y="17" width="11" height="1.5" rx="0.75" fill="#d9d0c3"/>
+  <rect x="9" y="20" width="8" height="1.5" rx="0.75" fill="#d9d0c3"/>
+</svg>

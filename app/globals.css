@@ -1,0 +1,112 @@
+@import 'tailwindcss';
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --color-ink-50: #f7f6f4;
+  --color-ink-100: #ebe8e3;
+  --color-ink-200: #d9d4cb;
+  --color-ink-300: #c2b9ab;
+  --color-ink-400: #a99a87;
+  --color-ink-500: #968470;
+  --color-ink-600: #897564;
+  --color-ink-700: #726154;
+  --color-ink-800: #5e5148;
+  --color-ink-900: #4e443d;
+  --color-ink-950: #2a2420;
+
+  --color-paper-50: #fdfcfb;
+  --color-paper-100: #f9f7f4;
+  --color-paper-200: #f3efe9;
+  --color-paper-300: #e8e2d9;
+  --color-paper-400: #d9d0c3;
+  --color-paper-500: #c9bcaa;
+  --color-paper-600: #c9bcad;
+
+  --color-accent-coral: #e07a5f;
+  --color-accent-sage: #81b29a;
+  --color-accent-gold: #f2cc8f;
+  --color-accent-navy: #3d405b;
+
+  /*CUSTOM FONTS */
+  --font-display: Georgia, Cambria, serif;
+  --font-body: system-ui, -apple-system, sans-serif;
+  --font-mono: SF Mono, Monaco, monospace;
+
+  /* CUSTOM SHADOWS */
+  --shadow-paper: 0 1px 3px rgba(42, 36, 32, 0.08), 0 4px 12px rgba(42, 36, 32, 0.04);
+
+  --shadow-paper-hover: 0 4px 12px rgba(42, 36, 32, 0.12), 0 8px 24px rgba(42, 36, 32, 0.08);
+
+  --shadow-elevated: 0 8px 24px rgba(42, 36, 32, 0.15), 0 16px 48px rgba(42, 36, 32, 0.1);
+
+  /* CUSTOM ANIMATIONS */
+  --animate-fade-in: fade-in 0.3s ease-out;
+  --animate-slide-up: slide-up 0.4s ease-out;
+  --animate-slide-down: slide-down 0.3s ease-out;
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+  --animate-spin-slow: spin 3s linear infinite;
+}
+
+/* KEYFRAMES */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
