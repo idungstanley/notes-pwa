@@ -164,7 +164,7 @@ export default function Home() {
               <div className="hidden sm:flex items-center border border-paper-300 rounded-lg overflow-hidden">
                 <button
                   onClick={() => setViewMode('grid')}
-                  className={`p-2 transition-colors ${
+                  className={`p-2 transition-colors cursor-pointer ${
                     viewMode === 'grid' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-700'
                   }`}
                   title="Grid view"
@@ -180,7 +180,7 @@ export default function Home() {
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`p-2 transition-colors ${
+                  className={`p-2 transition-colors cursor-pointer ${
                     viewMode === 'list' ? 'bg-paper-200 text-ink-900' : 'text-ink-500 hover:text-ink-700'
                   }`}
                   title="List view"
@@ -195,7 +195,7 @@ export default function Home() {
               <button
                 onClick={handleCreateNote}
                 className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white 
-                         bg-accent-navy hover:bg-ink-800 rounded-lg transition-colors shadow-sm"
+                         bg-accent-navy cursor-pointer hover:bg-ink-800 rounded-lg transition-colors shadow-sm"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />

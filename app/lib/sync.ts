@@ -52,9 +52,9 @@ export const createNoteOfflineFirst = async (
   };
   await db.addToSyncQueue(syncItem);
 
-  // Try to sync immediately if online
+  // Try to sync immediately if online (don't await to allow background sync)
   if (api.isOnline()) {
-    triggerSync();
+    triggerSync().catch(err => console.error('Sync trigger failed:', err));
   }
 
   return localNote;
@@ -102,9 +102,9 @@ export const updateNoteOfflineFirst = async (
     await db.addToSyncQueue(syncItem);
   }
 
-  // Try to sync immediately if online
+  // Try to sync immediately if online (don't await to allow background sync)
   if (api.isOnline()) {
-    triggerSync();
+    triggerSync().catch(err => console.error('Sync trigger failed:', err));
   }
 
   return note;
@@ -137,9 +137,9 @@ export const deleteNoteOfflineFirst = async (localId: string): Promise<boolean> 
   };
   await db.addToSyncQueue(syncItem);
 
-  // Try to sync immediately if online
+  // Try to sync immediately if online (don't await to allow background sync)
   if (api.isOnline()) {
-    triggerSync();
+    triggerSync().catch(err => console.error('Sync trigger failed:', err));
   }
 
   return true;
@@ -179,8 +179,10 @@ export const triggerSync = async (): Promise<void> => {
         // Update retry count but keep in queue
         item.retries += 1;
         item.last_error = error instanceof Error ? error.message : 'Unknown error';
-        
+
         if (item.retries < 5) {
+          // Reset status back to pending so it can be retried
+          await db.updateNoteSyncStatus(item.local_id, 'pending');
           await db.addToSyncQueue(item);
         } else {
           // Mark the note as failed after max retries
@@ -311,7 +313,7 @@ export const resolveConflictKeepLocal = async (localId: string): Promise<LocalNo
   await db.addToSyncQueue(syncItem);
 
   if (api.isOnline()) {
-    triggerSync();
+    triggerSync().catch(err => console.error('Sync trigger failed:', err));
   }
 
   return note;

@@ -66,6 +66,19 @@ export function useNotes() {
     loadNotes();
   }, [isInitialized, userId]);
 
+  // Refresh notes helper
+  const refreshNotes = useCallback(async () => {
+    if (!isInitialized) return;
+    try {
+      const localNotes = await db.getAllLocalNotes();
+      setNotes(localNotes);
+      const pendingCount = await db.getPendingNotesCount();
+      setAppState((prev) => ({ ...prev, pendingCount }));
+    } catch (err) {
+      console.error('Failed to refresh notes:', err);
+    }
+  }, [isInitialized]);
+
   // Online/offline listener
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -89,7 +102,7 @@ export function useNotes() {
       window.removeEventListener('online', updateOnlineStatus);
       window.removeEventListener('offline', updateOnlineStatus);
     };
-  }, [userId]);
+  }, [userId, refreshNotes]);
 
   // Sync listener
   useEffect(() => {
@@ -107,19 +120,7 @@ export function useNotes() {
     });
 
     return unsubscribe;
-  }, []);
-
-  const refreshNotes = useCallback(async () => {
-    if (!isInitialized) return;
-    try {
-      const localNotes = await db.getAllLocalNotes();
-      setNotes(localNotes);
-      const pendingCount = await db.getPendingNotesCount();
-      setAppState((prev) => ({ ...prev, pendingCount }));
-    } catch (err) {
-      console.error('Failed to refresh notes:', err);
-    }
-  }, [isInitialized]);
+  }, [refreshNotes]);
 
   const setUserId = useCallback((newUserId: string) => {
     setApiUserId(newUserId);

@@ -39,23 +39,20 @@ export function SearchBar({ onSearch, placeholder = 'Search notes...' }: SearchB
   };
 
   return (
-    <div 
-      className={`relative flex items-center transition-all duration-200 ${
-        isFocused 
-          ? 'ring-2 ring-accent-sage/50' 
-          : ''
-      }`}
-    >
+    <div className="relative flex items-center transition-all duration-200">
       {/* Search icon */}
-      <svg 
-        className={`absolute left-3 w-4 h-4 transition-colors ${
-          isFocused ? 'text-accent-sage' : 'text-ink-400'
-        }`} 
-        fill="none" 
-        viewBox="0 0 24 24" 
+      <svg
+        className={`absolute left-3 w-4 h-4 transition-colors ${isFocused ? 'text-accent-sage' : 'text-ink-400'}`}
+        fill="none"
+        viewBox="0 0 24 24"
         stroke="currentColor"
       >
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+        />
       </svg>
 
       {/* Input */}
@@ -67,8 +64,7 @@ export function SearchBar({ onSearch, placeholder = 'Search notes...' }: SearchB
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         placeholder={placeholder}
-        className="w-full pl-10 pr-20 py-2.5 text-sm text-ink-900 bg-white border border-paper-300 
-                 rounded-lg focus:outline-none placeholder:text-ink-400 transition-colors"
+        className="w-full pl-10 pr-20 py-2.5 text-sm text-ink-900 bg-white border border-paper-300 rounded-lg focus:outline-none! focus:ring-2 ring-accent-sage/50 placeholder:text-ink-400 transition-colors"
       />
 
       {/* Right side - clear button or keyboard hint */}
@@ -76,7 +72,7 @@ export function SearchBar({ onSearch, placeholder = 'Search notes...' }: SearchB
         {query ? (
           <button
             onClick={handleClear}
-            className="p-1 text-ink-400 hover:text-ink-600 transition-colors"
+            className="p-1 text-ink-400 cursor-pointer hover:text-ink-600 transition-colors"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
